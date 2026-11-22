@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index defb6df9b9..16d7fb80cd 100644
+index c38a6d0b29..3561f32225 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -1600,13 +1600,21 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+@@ -1656,13 +1656,21 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
    if (command_line->HasSwitch(::switches::kFingerprint) &&
        (!command_line->HasSwitch(::switches::kDisableSpoofing) ||
         command_line->GetSwitchValueASCII(::switches::kDisableSpoofing).find("canvas") == std::string::npos)) {

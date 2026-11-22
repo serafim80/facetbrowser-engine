@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
-index c20abce855..418f65934b 100644
+index d09b64828a..b8ef732b61 100644
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
 @@ -36,6 +36,7 @@
@@ -18,7 +18,7 @@ index c20abce855..418f65934b 100644
  #include "mojo/public/cpp/bindings/lib/wtf_hash_util.h"
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "mojo/public/cpp/bindings/remote.h"
-@@ -1059,10 +1061,23 @@ Document::Document(const DocumentInit& initializer,
+@@ -1057,10 +1059,23 @@ Document::Document(const DocumentInit& initializer,
        data_(MakeGarbageCollected<DocumentData>(GetExecutionContext())) {
    TRACE_EVENT("blink", "Document::Document", perfetto::Flow::FromPointer(this));
    DCHECK(agent_);
@@ -47,7 +47,7 @@ index c20abce855..418f65934b 100644
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index 380a4dd2a1..be2e95e39e 100644
+index c7df4bd37e..1ee047903b 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
 @@ -33,8 +33,10 @@
@@ -61,7 +61,7 @@ index 380a4dd2a1..be2e95e39e 100644
  #include "components/viz/common/surfaces/tracked_element_rects.h"
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/mojom/scroll/scroll_enums.mojom-blink.h"
-@@ -3467,6 +3469,28 @@ void Element::ClientQuads(Vector<gfx::QuadF>& quads) const {
+@@ -3469,6 +3471,28 @@ void Element::ClientQuads(Vector<gfx::QuadF>& quads) const {
    }
  }
  
@@ -90,7 +90,7 @@ index 380a4dd2a1..be2e95e39e 100644
  DOMRectList* Element::getClientRects() {
    Vector<gfx::RectF> rects = GetClientRectsNoAdjustment();
    if (rects.empty()) {
-@@ -3478,6 +3502,16 @@ DOMRectList* Element::getClientRects() {
+@@ -3480,6 +3504,16 @@ DOMRectList* Element::getClientRects() {
      GetDocument().AdjustRectForScrollAndAbsoluteZoom(rect,
                                                       *element_layout_object);
    }
@@ -107,7 +107,7 @@ index 380a4dd2a1..be2e95e39e 100644
    return MakeGarbageCollected<DOMRectList>(rects);
  }
  
-@@ -3564,8 +3598,13 @@ gfx::RectF Element::GetBoundingClientRectNoLifecycleUpdate() const {
+@@ -3566,8 +3600,13 @@ gfx::RectF Element::GetBoundingClientRectNoLifecycleUpdate() const {
    DCHECK(element_layout_object);
    GetDocument().AdjustRectForScrollAndAbsoluteZoom(result,
                                                     *element_layout_object);
@@ -124,7 +124,7 @@ index 380a4dd2a1..be2e95e39e 100644
    return result;
  }
 diff --git a/third_party/blink/renderer/core/dom/element.h b/third_party/blink/renderer/core/dom/element.h
-index 325604cf96..867d19637a 100644
+index 0405f50564..68ba646c0c 100644
 --- a/third_party/blink/renderer/core/dom/element.h
 +++ b/third_party/blink/renderer/core/dom/element.h
 @@ -655,6 +655,8 @@ class CORE_EXPORT Element : public ContainerNode {
@@ -137,7 +137,7 @@ index 325604cf96..867d19637a 100644
    HeapVector<Member<DOMQuad>> getBoxQuads(const BoxQuadOptions* options,
                                            ExceptionState&) const;
 diff --git a/third_party/blink/renderer/core/dom/range.cc b/third_party/blink/renderer/core/dom/range.cc
-index d3838470f8..5efa07669c 100644
+index cc0b3d61cd..77c565bcde 100644
 --- a/third_party/blink/renderer/core/dom/range.cc
 +++ b/third_party/blink/renderer/core/dom/range.cc
 @@ -23,6 +23,8 @@
@@ -148,8 +148,8 @@ index d3838470f8..5efa07669c 100644
 +#include "components/ungoogled/ungoogled_switches.h"
  #include "third_party/blink/renderer/core/dom/range.h"
  
- #include "third_party/blink/renderer/core/display_lock/display_lock_document_state.h"
-@@ -1708,9 +1710,12 @@ DOMRectList* Range::getClientRects() const {
+ #include "base/check.h"
+@@ -1668,9 +1670,12 @@ DOMRectList* Range::getClientRects() const {
    Vector<gfx::QuadF> quads;
    GetBorderAndTextQuads(quads);
  
@@ -164,7 +164,7 @@ index d3838470f8..5efa07669c 100644
      }
    }
  
-@@ -1722,8 +1727,11 @@ DOMRect* Range::getBoundingClientRect() const {
+@@ -1682,8 +1687,11 @@ DOMRect* Range::getBoundingClientRect() const {
    // impact is understood.
    SyncScrollAttemptHeuristic::DidAccessScrollOffset();
    auto rect = BoundingRect();

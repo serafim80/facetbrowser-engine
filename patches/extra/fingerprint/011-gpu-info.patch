@@ -2386,7 +2386,7 @@ index 0000000000..94d4b1de57
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_MODULES_WEBGL_WEBGL_FINGERPRINT_H_
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index e9348c24bb..f2fdc3f798 100644
+index 3071a8fee4..56cebc13b7 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 @@ -106,6 +106,7 @@
@@ -2397,7 +2397,7 @@ index e9348c24bb..f2fdc3f798 100644
  #include "third_party/blink/renderer/modules/webgl/oes_element_index_uint.h"
  #include "third_party/blink/renderer/modules/webgl/oes_standard_derivatives.h"
  #include "third_party/blink/renderer/modules/webgl/oes_texture_float.h"
-@@ -3813,6 +3814,13 @@ WebGLContextAttributes* WebGLRenderingContextBase::getContextAttributes()
+@@ -3889,6 +3890,13 @@ WebGLContextAttributes* WebGLRenderingContextBase::getContextAttributes()
    if (CreationAttributes().stencil && !GetDrawingBuffer()->HasStencilBuffer())
      result->setStencil(false);
    result->setAntialias(GetDrawingBuffer()->Multisample());
@@ -2411,7 +2411,7 @@ index e9348c24bb..f2fdc3f798 100644
    result->setXrCompatible(xr_compatible_);
    result->setDesynchronized(Host()->LowLatencyEnabled());
    return result;
-@@ -4010,6 +4018,15 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4086,6 +4094,15 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
                                                      GLenum pname) {
    if (isContextLost())
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -2427,7 +2427,7 @@ index e9348c24bb..f2fdc3f798 100644
    const int kIntZero = 0;
    switch (pname) {
      case GL_ACTIVE_TEXTURE:
-@@ -4219,6 +4236,11 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4295,6 +4312,11 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
        return ScriptValue::CreateNull(script_state->GetIsolate());
      case WebGLDebugRendererInfo::kUnmaskedRendererWebgl:
        if (ExtensionEnabled(kWebGLDebugRendererInfoName)) {
@@ -2439,7 +2439,7 @@ index e9348c24bb..f2fdc3f798 100644
          if (base::FeatureList::IsEnabled(blink::features::kSpoofWebGLInfo))
            return WebGLAny(script_state, String(blink::features::kSpoofWebGLRendererParam.Get()));
          return WebGLAny(script_state,
-@@ -4230,6 +4252,11 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4306,6 +4328,11 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
        return ScriptValue::CreateNull(script_state->GetIsolate());
      case WebGLDebugRendererInfo::kUnmaskedVendorWebgl:
        if (ExtensionEnabled(kWebGLDebugRendererInfoName)) {
@@ -2451,7 +2451,7 @@ index e9348c24bb..f2fdc3f798 100644
          if (base::FeatureList::IsEnabled(blink::features::kSpoofWebGLInfo))
            return WebGLAny(script_state, String(blink::features::kSpoofWebGLVendorParam.Get()));
          return WebGLAny(script_state,
-@@ -4533,6 +4560,17 @@ WebGLShaderPrecisionFormat* WebGLRenderingContextBase::getShaderPrecisionFormat(
+@@ -4609,6 +4636,17 @@ WebGLShaderPrecisionFormat* WebGLRenderingContextBase::getShaderPrecisionFormat(
    GLint precision = 0;
    ContextGL()->GetShaderPrecisionFormat(shader_type, precision_type, range,
                                          &precision);

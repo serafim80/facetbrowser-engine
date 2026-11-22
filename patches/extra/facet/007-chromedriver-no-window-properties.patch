@@ -1,8 +1,8 @@
 diff --git a/chrome/test/chromedriver/chrome/devtools_client_impl.cc b/chrome/test/chromedriver/chrome/devtools_client_impl.cc
-index fccf14f67a..5127e092da 100644
+index aafdeeb0e1..90204a84d9 100644
 --- a/chrome/test/chromedriver/chrome/devtools_client_impl.cc
 +++ b/chrome/test/chromedriver/chrome/devtools_client_impl.cc
-@@ -573,38 +573,13 @@ Status DevToolsClientImpl::SetupTabTarget() {
+@@ -573,39 +573,13 @@ Status DevToolsClientImpl::SetupTabTarget() {
  Status DevToolsClientImpl::SetUpDevTools() {
    if (id_ != kBrowserwideDevToolsClientId &&
        (GetOwner() == nullptr || !GetOwner()->IsServiceWorker())) {
@@ -14,11 +14,11 @@ index fccf14f67a..5127e092da 100644
 -    // tests like testExecuteScriptWithDeletedGlobalJSON can fail.
 -    // To avoid such flakiness we enable the Page domain first.
 +    // This is a page or frame level DevToolsClient.
-+    // Upstream saves copies of Array, Object, Promise, Proxy, Symbol, JSON and
-+    // Window as properties of every window here, under names that any page
-+    // can look for. They are not saved in this build; the scripts in
-+    // chrome/test/chromedriver/js use the globals of the page instead. The
-+    // Page domain is still enabled early, as upstream does.
++    // Upstream saves copies of Array, Object, Promise, Proxy, ShadowRoot,
++    // Symbol, JSON and Window as properties of every window here, under names
++    // that any page can look for. They are not saved in this build; the
++    // scripts in chrome/test/chromedriver/js use the globals of the page
++    // instead. The Page domain is still enabled early, as upstream does.
      SendCommandAndIgnoreResponse("Page.enable", base::DictValue());
 -
 -    // This is a page or frame level DevToolsClient
@@ -29,6 +29,7 @@ index fccf14f67a..5127e092da 100644
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_Object = window.Object;"
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_Promise = window.Promise;"
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_Proxy = window.Proxy;"
+-        "window.cdc_adoQpoasnfa76pfcZLmcfl_ShadowRoot = window.ShadowRoot;"
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_Symbol = window.Symbol;"
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_JSON = window.JSON;"
 -        "window.cdc_adoQpoasnfa76pfcZLmcfl_Window = window.Window;"
@@ -48,10 +49,20 @@ index fccf14f67a..5127e092da 100644
  
    return Status{kOk};
 diff --git a/chrome/test/chromedriver/js/call_function.js b/chrome/test/chromedriver/js/call_function.js
-index 0f5c94fada..2eb72318d7 100644
+index 95a9946874..29d4adc195 100644
 --- a/chrome/test/chromedriver/js/call_function.js
 +++ b/chrome/test/chromedriver/js/call_function.js
-@@ -74,7 +74,7 @@ function newError(message, code) {
+@@ -56,8 +56,7 @@ const REF_KEYS = [
+  */
+ var w3cEnabled = false;
+ 
+-const ShadowRootConstructor =
+-    window.cdc_adoQpoasnfa76pfcZLmcfl_ShadowRoot || window.ShadowRoot;
++const ShadowRootConstructor = window.ShadowRoot;
+ 
+ /**
+  * True if shadow dom is enabled.
+@@ -110,7 +109,7 @@ function isShadowRootReferenceNode(node) {
  }
  
  function isNodeReachable(node) {
@@ -60,7 +71,7 @@ index 0f5c94fada..2eb72318d7 100644
    const nodeRoot = getNodeRootThroughAnyShadows(node);
    return (nodeRoot == document.documentElement.parentNode)
        || (nodeRoot instanceof Window);
-@@ -138,7 +138,7 @@ function isElement(value) {
+@@ -174,7 +173,7 @@ function isElement(value) {
   * @return {boolean} True if value is an iterable collection.
   */
  function isCollection(value) {
@@ -69,7 +80,7 @@ index 0f5c94fada..2eb72318d7 100644
    return (typeof value[Symbol.iterator] === 'function') &&
        ('length' in value) &&
        (typeof value.length === 'number');
-@@ -167,7 +167,7 @@ function cloneWithAlgorithm(item, seen, algo, nodes) {
+@@ -203,7 +202,7 @@ function cloneWithAlgorithm(item, seen, algo, nodes) {
    }
  
    if (isCollection(item)) {
@@ -78,7 +89,7 @@ index 0f5c94fada..2eb72318d7 100644
      tmp = new Array(item.length);
      for (let i = 0; i < item.length; ++i)
        tmp[i] = maybeCopyProperty(i);
-@@ -214,7 +214,7 @@ function serializationGuard(object) {
+@@ -250,7 +249,7 @@ function serializationGuard(object) {
        return undefined;
      }
    }
@@ -87,7 +98,7 @@ index 0f5c94fada..2eb72318d7 100644
    return new Proxy(object, handler);
  }
  
-@@ -262,10 +262,10 @@ function preprocessResult(item, seen, nodes) {
+@@ -298,10 +297,10 @@ function preprocessResult(item, seen, nodes) {
      return serializationGuard(ret);
    }
  
@@ -100,7 +111,7 @@ index 0f5c94fada..2eb72318d7 100644
          || WindowProxy;
    } catch {
      is_oopif = true;
-@@ -370,11 +370,11 @@ function callFunction(func, args, w3c, nodes) {
+@@ -414,11 +413,11 @@ function callFunction(func, args, w3c, nodes) {
        status: error.code || StatusCode.JAVA_SCRIPT_ERROR,
        value: error.message || error
      });
@@ -114,7 +125,7 @@ index 0f5c94fada..2eb72318d7 100644
    let unwrappedArgs = null;
    try {
      unwrappedArgs = resolveReferences(args, nodes);
-@@ -390,7 +390,7 @@ function callFunction(func, args, w3c, nodes) {
+@@ -434,7 +433,7 @@ function callFunction(func, args, w3c, nodes) {
          status: 0,
          value: preprocessResult(result, [], ret_nodes)
        };

@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
-index 0447c4084b..7dff52acf3 100644
+index 33a3b3844a..de3053f47d 100644
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
 @@ -284,6 +284,56 @@ ChromeMainDelegate::GetNonWildcardDomainNonPortSchemes() {
@@ -59,7 +59,7 @@ index 0447c4084b..7dff52acf3 100644
  #if BUILDFLAG(IS_WIN)
  #if !defined(BUILDING_CHROME_RENDERER)
  // Early versions of Chrome incorrectly registered a chromehtml: URL handler,
-@@ -1192,6 +1242,8 @@ void ChromeMainDelegate::SetupTracing() {
+@@ -1194,6 +1244,8 @@ void ChromeMainDelegate::SetupTracing() {
  std::optional<int> ChromeMainDelegate::BasicStartupComplete() {
    crash_reporter::InitializeCrashKeys();
  

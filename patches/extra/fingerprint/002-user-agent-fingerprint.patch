@@ -1,5 +1,5 @@
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index 091ced45e5..955f620245 100644
+index 5606089b84..93de93bfb6 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
 @@ -26,6 +26,7 @@
@@ -87,10 +87,10 @@ index d8d23eb08b..9b48412404 100644
    ]
 diff --git a/components/ungoogled/fingerprint_data.h b/components/ungoogled/fingerprint_data.h
 new file mode 100644
-index 0000000000..d85e78ddda
+index 0000000000..01cde9bb77
 --- /dev/null
 +++ b/components/ungoogled/fingerprint_data.h
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,73 @@
 +// Copyright (c) 2020 The ungoogled-chromium Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -116,21 +116,18 @@ index 0000000000..d85e78ddda
 +
 +// Chromium version list (for seed-based selection)
 +constexpr const char* kChromiumVersions[] = {
-+    "157.0.8103.79",
-+    "157.0.8103.78",
-+    "157.0.8103.52",
-+    "157.0.8103.51"
++    "158.0.8127.37",
++    "158.0.8127.36",
++    "158.0.8127.18"
 +};
 +
 +// Edge full version list (Client Hints, for seed-based selection)
 +constexpr const char* kEdgeVersions[] = {
-+    "157.0.4341.53",
-+    "157.0.4341.46",
-+    "157.0.4341.42"
++    "158.0.4370.33"
 +};
 +
 +// Default version for User-Agent string suffix (reduced)
-+constexpr const char* kEdgeUAVersion = "157.0.0.0";
++constexpr const char* kEdgeUAVersion = "158.0.0.0";
 +
 +// User-Agent string suffixes
 +constexpr const char* kEdgeUASuffix = " Edg/";
@@ -168,10 +165,10 @@ index 0000000000..d85e78ddda
 +
 +#endif  // COMPONENTS_UNGOOGLED_FINGERPRINT_DATA_H_
 diff --git a/content/browser/client_hints/client_hints.cc b/content/browser/client_hints/client_hints.cc
-index 957d0939ad..23c6f5677c 100644
+index 1c013cb904..d2f091b226 100644
 --- a/content/browser/client_hints/client_hints.cc
 +++ b/content/browser/client_hints/client_hints.cc
-@@ -712,6 +712,8 @@ void UpdateNavigationRequestClientUaHeadersImpl(
+@@ -713,6 +713,8 @@ void UpdateNavigationRequestClientUaHeadersImpl(
      if (!ua_metadata.has_value())
        ua_metadata = delegate->GetUserAgentMetadata();
  
@@ -181,7 +178,7 @@ index 957d0939ad..23c6f5677c 100644
      // (intentionally) different than other client hints.
      // It's barred behind ShouldAddClientHints to make sure it's controlled by
 diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
-index cea2f37dd0..91096423e0 100644
+index 14ec735277..6ffb9b8f52 100644
 --- a/third_party/blink/common/BUILD.gn
 +++ b/third_party/blink/common/BUILD.gn
 @@ -308,6 +308,7 @@ source_set("common") {
@@ -189,9 +186,9 @@ index cea2f37dd0..91096423e0 100644
      "//build:android_buildflags",
      "//build:chromecast_buildflags",
 +    "//components/ungoogled:ungoogled_switches",
+     "//media",
      "//media/capture:capture_base",
      "//media/capture/mojom:video_capture_mojom_support",
-     "//mojo/public/cpp/system",
 diff --git a/third_party/blink/common/user_agent/user_agent_metadata.cc b/third_party/blink/common/user_agent/user_agent_metadata.cc
 index 905d30f092..881f2f3d0a 100644
 --- a/third_party/blink/common/user_agent/user_agent_metadata.cc
