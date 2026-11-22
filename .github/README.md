@@ -15,16 +15,17 @@ repository carries them forward to current Chromium and fixes bugs in them.
 > [releases page](https://github.com/noneym/facetbrowser-engine/releases):
 > Windows in `facet-157.0.8103.50-2`, Linux and macOS in
 > `facet-157.0.8103.50-3`. The Windows build passes the checks in [What is verified](#what-is-verified).
-> FacetBrowser downloads the Windows package; on macOS it still downloads the
-> upstream 148 engine. `baseline-148` reproduces the behaviour of that 148
-> engine.
+> FacetBrowser downloads the Windows package since version 0.4.1 and the
+> macOS package since 0.4.3. The Linux package is not used by the app, which
+> has no Linux build. `baseline-148` reproduces the behaviour of the upstream
+> 148 engine the app used before.
 
 ## Branches
 
 | Branch | Chromium | Contents |
 |---|---|---|
 | `main` | 157.0.8103.50 | ungoogled-chromium `157.0.8103.50-1` + the fingerprint patches ported to 157 + our fixes |
-| `baseline-148` | 148.0.7778.215 | ungoogled-chromium `148.0.7778.215-1` + the fingerprint patches exactly as published upstream. Tree-identical to fingerprint-chromium's `148.0.7778.215` tag. The reference point: it should build the engine FacetBrowser ships today. |
+| `baseline-148` | 148.0.7778.215 | ungoogled-chromium `148.0.7778.215-1` + the fingerprint patches exactly as published upstream. Tree-identical to fingerprint-chromium's `148.0.7778.215` tag. The reference point: it builds the engine FacetBrowser shipped before it moved to `main` (Windows up to 0.4.0, macOS up to 0.4.2). |
 
 `upstream` (ungoogled-chromium) is merged in at each Chromium release tag.
 Root-level files such as `README.md` are upstream's and are left untouched so
@@ -85,7 +86,7 @@ Windows x64, Chromium 157.0.8103.50, engine commit `ca924222`, built by
 [run 43538885643](https://github.com/noneym/facetbrowser-engine-windows/actions/runs/43538885643)
 (`ungoogled-chromium_157.0.8103.50-1.1_windows_x64.zip`, SHA-256
 `a322cabd612032bf02515ea788ee591499b75fca5d54918903db27b48cfa0d43`). "148"
-below is the engine FacetBrowser ships today
+below is the engine FacetBrowser shipped up to version 0.4.0
 (`ungoogled-chromium_148.0.7778.215-1.1_windows_x64.zip` from
 fingerprint-chromium), measured on the same machine with
 `facet/fingerprint_probe.mjs`.
