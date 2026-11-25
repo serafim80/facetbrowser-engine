@@ -176,7 +176,7 @@ package of `-3` is built with them but they have not been run there. The
 | `--fingerprint-taskbar-height=<px>` | Bottom inset of the work area. Without it the real insets are kept, and a spoofed platform gets its usual ones: 48 for Windows, a 25 menu bar and a 70 Dock for macOS, none for Linux. |
 | `--fingerprint-device-memory=2\|4\|8\|16\|32` | `navigator.deviceMemory`; seed-derived if absent. |
 | `--proxy-server=socks5://user:pass@host:port` | SOCKS5 username/password authentication. Percent-encode the credentials. |
-| `--facet-profile-label=<text>` | Shown in the chip to the left of the address, and its first two letters or digits become the window icon, so several open browsers can be told apart. Not compiled or run yet. |
+| `--facet-profile-label=<text>` | Shown in the chip to the left of the address, and its first two letters or digits become the window icon, so several open browsers can be told apart. Seen on Windows in the 158 build: the chip and the taskbar icon both show. |
 | `--facet-profile-color=RRGGBB` | Background of that window icon; derived from the label if absent. |
 
 On Linux, `--fingerprint-locale` and `--lang` set `navigator.languages` and
