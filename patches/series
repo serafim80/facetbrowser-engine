@@ -10,7 +10,6 @@ core/inox-patchset/0021-disable-rlz.patch
 core/iridium-browser/safe_browsing-disable-incident-reporting.patch
 core/iridium-browser/safe_browsing-disable-reporting-of-safebrowsing-over.patch
 core/ungoogled-chromium/disable-crash-reporter.patch
-core/ungoogled-chromium/disable-google-host-detection.patch
 core/ungoogled-chromium/replace-google-search-engine-with-nosearch.patch
 core/ungoogled-chromium/toggle-translation-via-switch.patch
 core/ungoogled-chromium/disable-untraceable-urls.patch
@@ -36,10 +35,8 @@ core/ungoogled-chromium/extensions-manifestv2.patch
 core/ungoogled-chromium/remove-f1-shortcut.patch
 core/ungoogled-chromium/move-js-optimizer-unfamiliar-sites.patch
 core/ungoogled-chromium/remove-navigation-source-param.patch
-core/bromite/disable-fetching-field-trials.patch
 
 extra/ungoogled-chromium/add-ungoogled-flag-headers.patch
-extra/inox-patchset/0006-modify-default-prefs.patch
 extra/inox-patchset/0008-restore-classic-ntp.patch
 extra/inox-patchset/0013-disable-missing-key-warning.patch
 extra/inox-patchset/0016-chromium-sandbox-pie.patch
@@ -117,7 +114,6 @@ extra/fingerprint/002-user-agent-fingerprint.patch
 extra/fingerprint/003-audio-fingerprint.patch
 extra/fingerprint/005-hardware-concurrency-fingerprint.patch
 extra/fingerprint/006-font-fingerprint.patch
-extra/fingerprint/007-shadow-root.patch
 extra/fingerprint/009-webdriver.patch
 extra/fingerprint/010-headless.patch
 extra/fingerprint/011-gpu-info.patch
@@ -138,3 +134,5 @@ extra/facet/005-socks5-username-password-auth.patch
 extra/facet/006-device-memory-switch.patch
 extra/facet/007-chromedriver-no-window-properties.patch
 extra/facet/008-profile-label-and-icon.patch
+
+extra/serafim80/expose-href-translate.patch
