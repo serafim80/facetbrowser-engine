@@ -10,7 +10,6 @@ core/inox-patchset/0021-disable-rlz.patch
 core/iridium-browser/safe_browsing-disable-incident-reporting.patch
 core/iridium-browser/safe_browsing-disable-reporting-of-safebrowsing-over.patch
 core/ungoogled-chromium/disable-crash-reporter.patch
-core/ungoogled-chromium/replace-google-search-engine-with-nosearch.patch
 core/ungoogled-chromium/toggle-translation-via-switch.patch
 core/ungoogled-chromium/disable-untraceable-urls.patch
 core/ungoogled-chromium/disable-profile-avatar-downloading.patch
@@ -136,3 +135,4 @@ extra/facet/007-chromedriver-no-window-properties.patch
 extra/facet/008-profile-label-and-icon.patch
 
 extra/serafim80/expose-href-translate.patch
+extra/serafim80/window-fits-fingerprint-screen.patch

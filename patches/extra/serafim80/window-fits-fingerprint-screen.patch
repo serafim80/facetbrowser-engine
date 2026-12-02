@@ -1,0 +1,148 @@
+--- a/ui/display/display_util.h
++++ b/ui/display/display_util.h
+@@ -36,6 +36,12 @@
+ 
+   // Report audio formats supported (based on display EDID).
+   static uint32_t GetAudioFormats();
++
++  // Work area size (DIP) that pages see for a display with the given real
++  // bounds and work area, when --fingerprint-screen-width/height spoof the
++  // screen. Empty when the screen is not spoofed.
++  static gfx::Size GetFingerprintAvailableSize(const gfx::Rect& bounds,
++                                               const gfx::Rect& work_area);
+ };
+ 
+ }  // namespace display
+--- a/ui/display/display_util.cc
++++ b/ui/display/display_util.cc
+@@ -302,4 +302,24 @@
+   return 0;
+ }
+ 
++// static
++gfx::Size DisplayUtil::GetFingerprintAvailableSize(const gfx::Rect& bounds,
++                                                   const gfx::Rect& work_area) {
++  const base::CommandLine& command_line =
++      *base::CommandLine::ForCurrentProcess();
++  if (!command_line.HasSwitch("fingerprint") ||
++      (!command_line.HasSwitch("fingerprint-screen-width") &&
++       !command_line.HasSwitch("fingerprint-screen-height"))) {
++    return gfx::Size();
++  }
++  ScreenInfo screen_info;
++  screen_info.rect = bounds;
++  screen_info.available_rect = work_area;
++  ApplyFingerprintScreenOverride(&screen_info);
++  if (screen_info.available_rect == work_area) {
++    return gfx::Size();
++  }
++  return screen_info.available_rect.size();
++}
++
+ }  // namespace display
+--- a/ui/views/win/hwnd_message_handler.cc
++++ b/ui/views/win/hwnd_message_handler.cc
+@@ -15,6 +15,7 @@
+ #include <utility>
+ 
+ #include "base/auto_reset.h"
++#include "base/command_line.h"
+ #include "base/containers/heap_array.h"
+ #include "base/debug/gdi_debug_util_win.h"
+ #include "base/functional/bind.h"
+@@ -56,6 +57,7 @@
+ #include "ui/base/win/session_change_observer.h"
+ #include "ui/base/win/touch_input.h"
+ #include "ui/base/win/win_cursor.h"
++#include "ui/display/display_util.h"
+ #include "ui/display/screen.h"
+ #include "ui/display/types/display_constants.h"
+ #include "ui/display/win/dpi.h"
+@@ -306,6 +308,46 @@
+ // True if any browser window is in a menu loop.
+ bool g_is_in_native_menu_loop = false;
+ 
++// Work area (screen pixels) of |monitor| cut to the size that pages see in
++// screen.avail* when --fingerprint-screen-width/height spoof the screen, so a
++// maximized window is not larger than the spoofed screen. The real work area
++// when the screen is not spoofed.
++gfx::Rect FingerprintWorkArea(HMONITOR monitor, const gfx::Rect& work_area) {
++  const base::CommandLine& command_line =
++      *base::CommandLine::ForCurrentProcess();
++  if (!command_line.HasSwitch("fingerprint") ||
++      (!command_line.HasSwitch("fingerprint-screen-width") &&
++       !command_line.HasSwitch("fingerprint-screen-height")) ||
++      display::Screen::Get()->IsHeadless()) {
++    return work_area;
++  }
++  MONITORINFOEX monitor_info = {};
++  monitor_info.cbSize = sizeof(monitor_info);
++  if (!monitor || !::GetMonitorInfo(monitor, &monitor_info)) {
++    return work_area;
++  }
++  display::win::ScreenWin* screen_win = display::win::GetScreenWin();
++  const display::Display display =
++      screen_win
++          ->GetScreenWinDisplayWithDisplayId(
++              screen_win->DisplayIdFromMonitorInfo(monitor_info))
++          .display();
++  if (!display.is_valid()) {
++    return work_area;
++  }
++  const gfx::Size avail_dip = display::DisplayUtil::GetFingerprintAvailableSize(
++      display.bounds(), display.work_area());
++  if (avail_dip.IsEmpty()) {
++    return work_area;
++  }
++  gfx::Size avail_px =
++      gfx::ScaleToRoundedSize(avail_dip, display.device_scale_factor());
++  // shortcut: a spoofed screen larger than the real one is cut to the real
++  // work area; Ant gives profiles screens no larger than the real one.
++  avail_px.SetToMin(work_area.size());
++  return gfx::Rect(work_area.origin(), avail_px);
++}
++
+ }  // namespace
+ 
+ class HWNDMessageHandler::ScopedWndProcDepth {
+@@ -2179,6 +2221,30 @@
+     minmax_info->ptMaxTrackSize.x = max_window_size.width();
+     minmax_info->ptMaxTrackSize.y = max_window_size.height();
+   }
++  if (!::GetParent(hwnd()) && !IsFullscreen()) {
++    HMONITOR monitor = ::MonitorFromWindow(hwnd(), MONITOR_DEFAULTTONEAREST);
++    MONITORINFO monitor_info = {sizeof(monitor_info)};
++    if (monitor && ::GetMonitorInfo(monitor, &monitor_info)) {
++      const gfx::Rect monitor_rect(monitor_info.rcMonitor);
++      const gfx::Rect work_area(monitor_info.rcWork);
++      const gfx::Rect maximized = FingerprintWorkArea(monitor, work_area);
++      if (maximized != work_area) {
++        // The system hangs the frame border off each side of a maximized
++        // window (ptMaxPosition is minus the border); keep it.
++        // OnWindowPosChanging() then trims the bounds the way Chromium does.
++        const int border_x =
++            std::max(0, static_cast<int>(-minmax_info->ptMaxPosition.x));
++        const int border_y =
++            std::max(0, static_cast<int>(-minmax_info->ptMaxPosition.y));
++        minmax_info->ptMaxPosition.x =
++            maximized.x() - monitor_rect.x() - border_x;
++        minmax_info->ptMaxPosition.y =
++            maximized.y() - monitor_rect.y() - border_y;
++        minmax_info->ptMaxSize.x = maximized.width() + 2 * border_x;
++        minmax_info->ptMaxSize.y = maximized.height() + 2 * border_y;
++      }
++    }
++  }
+   SetMsgHandled(FALSE);
+ }
+ 
+@@ -3144,7 +3210,8 @@
+                                (work_area != last_work_area_);
+       const bool same_monitor = monitor && (monitor == last_monitor_);
+ 
+-      gfx::Rect expected_maximized_bounds = work_area;
++      gfx::Rect expected_maximized_bounds =
++          FingerprintWorkArea(monitor, work_area);
+       if (IsMaximized()) {
+         // Windows automatically adds a standard width border to all sides when
+         // window is maximized. We should take this into account.
