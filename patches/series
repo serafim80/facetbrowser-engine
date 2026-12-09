@@ -136,3 +136,4 @@ extra/facet/008-profile-label-and-icon.patch
 
 extra/serafim80/expose-href-translate.patch
 extra/serafim80/window-fits-fingerprint-screen.patch
+extra/serafim80/network-speech-voices.patch
