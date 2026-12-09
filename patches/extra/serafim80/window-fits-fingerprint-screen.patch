@@ -171,7 +171,7 @@
  #include "ui/display/screen.h"
  #include "ui/display/types/display_constants.h"
  #include "ui/display/win/dpi.h"
-@@ -306,6 +308,46 @@ constexpr int kSynthesizedMouseMessagesTimeDifference = 500;
+@@ -306,6 +308,62 @@ constexpr int kSynthesizedMouseMessagesTimeDifference = 500;
  // True if any browser window is in a menu loop.
  bool g_is_in_native_menu_loop = false;
  
@@ -194,6 +194,9 @@
 +    return work_area;
 +  }
 +  display::win::ScreenWin* screen_win = display::win::GetScreenWin();
++  if (!screen_win) {
++    return work_area;
++  }
 +  const display::Display display =
 +      screen_win
 +          ->GetScreenWinDisplayWithDisplayId(
@@ -208,17 +211,44 @@
 +    return work_area;
 +  }
 +  gfx::Size avail_px =
-+      gfx::ScaleToRoundedSize(avail_dip, display.device_scale_factor());
++      gfx::ScaleToFlooredSize(avail_dip, display.device_scale_factor());
 +  // shortcut: a spoofed screen larger than the real one is cut to the real
 +  // work area; Ant gives profiles screens no larger than the real one.
 +  avail_px.SetToMin(work_area.size());
 +  return gfx::Rect(work_area.origin(), avail_px);
 +}
 +
++// |bounds| of a normal (not maximized) top-level window moved and cut into the
++// spoofed work area: pages compare outerWidth/outerHeight with
++// screen.availWidth/availHeight. |bounds| as is when the screen is not spoofed.
++gfx::Rect FitFingerprintWorkArea(HMONITOR monitor,
++                                 const gfx::Rect& work_area,
++                                 gfx::Rect bounds) {
++  const gfx::Rect avail = FingerprintWorkArea(monitor, work_area);
++  if (avail != work_area && !bounds.IsEmpty()) {
++    bounds.AdjustToFit(avail);
++  }
++  return bounds;
++}
++
  }  // namespace
  
  class HWNDMessageHandler::ScopedWndProcDepth {
-@@ -1675,7 +1717,8 @@ void HWNDMessageHandler::PostProcessActivateMessage(
+@@ -481,8 +539,11 @@ void HWNDMessageHandler::Init(HWND parent, const gfx::Rect& bounds) {
+ 
+   initial_bounds_valid_ = !bounds.IsEmpty();
+ 
+-  // Create the platform window.
+-  WindowImpl::Init(parent, bounds);
++  // Create the platform window. The first browser window gets its default
++  // size from the real work area; cut it to the spoofed one.
++  WindowImpl::Init(parent, parent ? bounds
++                                  : FitFingerprintWorkArea(
++                                        last_monitor_, last_work_area_, bounds));
+ 
+   InitExtras();
+ }
+@@ -1675,7 +1736,8 @@ void HWNDMessageHandler::PostProcessActivateMessage(
      MONITORINFO monitor_info = {sizeof(monitor_info)};
      ::GetMonitorInfo(::MonitorFromWindow(hwnd(), MONITOR_DEFAULTTOPRIMARY),
                       &monitor_info);
@@ -228,7 +258,7 @@
      if (IsDestroyed()) {
        return;
      }
-@@ -2179,6 +2222,30 @@ void HWNDMessageHandler::OnGetMinMaxInfo(MINMAXINFO* minmax_info) {
+@@ -2179,6 +2241,30 @@ void HWNDMessageHandler::OnGetMinMaxInfo(MINMAXINFO* minmax_info) {
      minmax_info->ptMaxTrackSize.x = max_window_size.width();
      minmax_info->ptMaxTrackSize.y = max_window_size.height();
    }
@@ -259,7 +289,7 @@
    SetMsgHandled(FALSE);
  }
  
-@@ -3144,7 +3211,8 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
+@@ -3144,7 +3230,8 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
                                 (work_area != last_work_area_);
        const bool same_monitor = monitor && (monitor == last_monitor_);
  
@@ -269,7 +299,30 @@
        if (IsMaximized()) {
          // Windows automatically adds a standard width border to all sides when
          // window is maximized. We should take this into account.
-@@ -3171,7 +3239,8 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
+@@ -3167,11 +3254,31 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
+            expected_maximized_bounds.width() != window_pos->cx ||
+            expected_maximized_bounds.height() != window_pos->cy);
+ 
++      // Resizing or restoring a normal window: keep it inside the spoofed
++      // work area too.
++      if (!IsMaximized() && !IsMinimized() && !IsFullscreen() &&
++          !(window_pos->flags & SWP_NOSIZE)) {
++        const bool keep_position = window_pos->flags & SWP_NOMOVE;
++        const gfx::Rect wanted(keep_position ? window_rect.left : window_pos->x,
++                               keep_position ? window_rect.top : window_pos->y,
++                               window_pos->cx, window_pos->cy);
++        const gfx::Rect fitted =
++            FitFingerprintWorkArea(monitor, work_area, wanted);
++        if (fitted != wanted) {
++          window_pos->x = fitted.x();
++          window_pos->y = fitted.y();
++          window_pos->cx = fitted.width();
++          window_pos->cy = fitted.height();
++          window_pos->flags &= static_cast<unsigned int>(~SWP_NOMOVE);
++        }
++      }
++
+       // If the size of a background fullscreen window changes again, then we
        // should reset the |background_fullscreen_hack_| flag.
        if (background_fullscreen_hack_ &&
            (!(window_pos->flags & SWP_NOSIZE) &&
@@ -279,7 +332,7 @@
          background_fullscreen_hack_ = false;
        }
        const bool fullscreen_without_hack =
-@@ -3193,7 +3262,7 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
+@@ -3193,7 +3300,7 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
          // |window_pos| and recalculate it based on the new work rect.
          gfx::Rect new_window_rect;
          if (IsFullscreen()) {
@@ -288,7 +341,7 @@
          } else if (IsMaximized()) {
            new_window_rect = expected_maximized_bounds;
          } else {
-@@ -3952,7 +4021,8 @@ void HWNDMessageHandler::OnBackgroundFullscreen() {
+@@ -3952,7 +4059,8 @@ void HWNDMessageHandler::OnBackgroundFullscreen() {
    MONITORINFO monitor_info = {sizeof(monitor_info)};
    ::GetMonitorInfo(::MonitorFromWindow(hwnd(), MONITOR_DEFAULTTOPRIMARY),
                     &monitor_info);
