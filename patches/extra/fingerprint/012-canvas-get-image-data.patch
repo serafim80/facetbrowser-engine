@@ -2,14 +2,15 @@ diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_c
 index 2b284e5f8a..c38a6d0b29 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -18,6 +18,7 @@
+@@ -18,7 +18,8 @@
  #include "base/byte_size.h"
  #include "base/check.h"
  #include "base/check_op.h"
 +#include "base/command_line.h"
+ #include "base/feature_list.h"
  #include "base/location.h"
+ #include "base/memory/safety_checks.h"
  #include "base/memory/scoped_refptr.h"
- #include "base/memory/weak_ptr.h"
 @@ -37,6 +38,7 @@
  #include "cc/paint/paint_image_builder.h"
  #include "cc/paint/paint_op_buffer.h"
@@ -57,10 +58,10 @@ index 834fab03c5..eeaf6c43dd 100644
  #include "base/memory/ptr_util.h"
 +#include "components/ungoogled/ungoogled_switches.h"
 +#include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
+ #include "base/types/optional_util.h"
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
-@@ -141,6 +144,13 @@ base::span<const uint8_t> ImageDataBuffer::PixelData() const {
+@@ -143,6 +146,13 @@ base::span<const uint8_t> ImageDataBuffer::PixelData() const {
  bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
                                    const double& quality,
                                    Vector<unsigned char>* encoded_image) const {
@@ -71,8 +72,9 @@ index 834fab03c5..eeaf6c43dd 100644
 +    // shuffle subchannel color data within the pixmap
 +    StaticBitmapImage::ShuffleSubchannelColorData(pixmap_.writable_addr(), pixmap_.info());
 +  }
-   return ImageEncoder::Encode(encoded_image, pixmap_, mime_type, quality);
- }
+   std::optional<skhdr::Metadata> hdr_metadata =
+       ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
+   return ImageEncoder::Encode(encoded_image, pixmap_,
  
 diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc b/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
 index d5473cf30a..765377e0dc 100644
