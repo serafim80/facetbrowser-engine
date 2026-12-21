@@ -1,0 +1,17 @@
+--- a/chrome/browser/extensions/component_loader.cc
++++ b/chrome/browser/extensions/component_loader.cc
+@@ -820,9 +820,12 @@ void ComponentLoader::AddDefaultComponentExtensionsWithBackgroundPages(
+   AddContextualTasksExtension();
+ 
+ // http://crbug.com/41070702
+-#if BUILDFLAG(GOOGLE_CHROME_BRANDING) && !BUILDFLAG(IS_CHROMEOS)
++// The "Google ..." voices of speechSynthesis.getVoices() come from this
++// extension; Chrome has them, so a build without them stands out. Speaking
++// with them needs Google API keys, which this build does not have.
++#if !BUILDFLAG(IS_CHROMEOS)
+   AddNetworkSpeechSynthesisExtension();
+-#endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING) && !BUILDFLAG(IS_CHROMEOS)
++#endif  // !BUILDFLAG(IS_CHROMEOS)
+ }
+ 
+ void ComponentLoader::
