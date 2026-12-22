@@ -21,9 +21,9 @@ index c38a6d0b29..3561f32225 100644
 +          text_metrics->Shuffle(noise_x);
 +        }
        }
--    } else if (canvas) {
+-    } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
 -      text_metrics->Shuffle(canvas->GetDocument().GetNoiseFactorX());
-+    } else if (canvas && text.length() > 0) {
++    } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement(); canvas && text.length() > 0) {
 +      text_metrics->Shuffle(noise_x);
      }
    }
